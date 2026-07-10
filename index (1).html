@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIGA FIKSI — Bursa Pemain & Berita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A1712;
+    --bg-2:#081310;
+    --panel:#12241C;
+    --panel-2:#17301F;
+    --line: rgba(232,185,75,0.14);
+    --gold:#E8B94B;
+    --gold-dim: rgba(232,185,75,0.55);
+    --grass:#3ECF8E;
+    --danger:#E2574C;
+    --text:#F3EFE3;
+    --muted:#93A69C;
+    --radius: 10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(62,207,142,0.08), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(232,185,75,0.06), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Work Sans', sans-serif;
+    min-height:100vh;
+  }
+  ::selection{ background: var(--gold); color:#0A1712; }
+
+  /* ---------- pitch-line texture behind everything ---------- */
+  .pitch-lines{
+    position:fixed; inset:0; pointer-events:none; z-index:0; opacity:0.05;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 78px, var(--grass) 78px, var(--grass) 79px);
+  }
+
+  /* ---------- header ---------- */
+  header{
+    position:relative; z-index:2;
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:18px 28px 14px;
+    border-bottom:1px solid var(--line);
+    flex-wrap:wrap;
+  }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .crest{
+    width:42px; height:42px; border-radius:50%;
+    background: conic-gradient(from 180deg, var(--gold), var(--grass), var(--gold));
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 0 0 2px var(--bg-2), 0 0 0 3px var(--gold-dim);
+  }
+  .crest span{
+    width:34px; height:34px; border-radius:50%; background:var(--bg-2);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Anton', sans-serif; font-size:14px; color:var(--gold); letter-spacing:0.5px;
+  }
+  .wordmark h1{
+    font-family:'Anton', sans-serif; font-weight:400; letter-spacing:1.5px;
+    font-size:26px; margin:0; line-height:1;
+    color:var(--text);
+  }
+  .wordmark h1 em{ font-style:normal; color:var(--gold); }
+  .wordmark p{ margin:3px 0 0; font-size:11px; letter-spacing:2.5px; text-transform:uppercase; color:var(--muted); }
+
+  .presented{
+    font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--muted);
+    border:1px solid var(--line); padding:6px 12px; border-radius:20px;
+    letter-spacing:0.5px;
+  }
+  .presented b{ color:var(--gold); font-weight:600; }
+
+  nav.tabs{
+    position:relative; z-index:2;
+    display:flex; gap:6px; padding:12px 28px; flex-wrap:wrap;
+    border-bottom:1px solid var(--line);
+    background: rgba(10,23,18,0.4);
+  }
+  nav.tabs button{
+    font-family:'Work Sans', sans-serif; font-weight:600; font-size:13.5px;
+    background:transparent; border:1px solid transparent; color:var(--muted);
+    padding:9px 16px; border-radius:20px; cursor:pointer; transition: all .15s ease;
+    letter-spacing:0.2px;
+  }
+  nav.tabs button:hover{ color:var(--text); border-color:var(--line); }
+  nav.tabs button.active{
+    background:var(--gold); color:#12240F; border-color:var(--gold);
+  }
+
+  /* ---------- ticker (signature element) ---------- */
+  .ticker-wrap{
+    position:relative; z-index:2;
+    background:#0E1F17; border-bottom:1px solid var(--line);
+    overflow:hidden; white-space:nowrap; padding:9px 0;
+  }
+  .ticker-wrap::before{
+    content:'LIVE'; position:absolute; left:0; top:0; bottom:0; z-index:3;
+    background:var(--danger); color:#fff; font-family:'JetBrains Mono',monospace;
+    font-size:11px; font-weight:700; letter-spacing:1px;
+    display:flex; align-items:center; padding:0 12px;
+  }
+  .ticker-track{
+    display:inline-flex; gap:36px; padding-left:80px;
+    animation: scrollTicker 38s linear infinite;
+    font-family:'JetBrains Mono', monospace; font-size:12.5px;
+  }
+  .ticker-wrap:hover .ticker-track{ animation-play-state: paused; }
+  @keyframes scrollTicker{ from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
+  .tick-up{ color:var(--grass); }
+  .tick-down{ color:var(--danger); }
+  .tick-item span.lbl{ color:var(--muted); margin-right:6px; }
+  @media (prefers-reduced-motion: reduce){
+    .ticker-track{ animation:none; }
+  }
+
+  main{ position:relative; z-index:2; max-width:1180px; margin:0 auto; padding:28px 24px 80px; }
+  .panel-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px;}
+  .panel-head h2{ font-family:'Anton', sans-serif; font-weight:400; font-size:28px; letter-spacing:0.5px; margin:0; }
+  .panel-head h2 em{ font-style:normal; color:var(--gold); }
+  .panel-head .sub{ color:var(--muted); font-size:13px; max-width:520px; }
+
+  .controls{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+  input[type=text], select, input[type=number]{
+    background:var(--panel); border:1px solid var(--line); color:var(--text);
+    padding:10px 14px; border-radius:8px; font-family:'Work Sans',sans-serif; font-size:13.5px;
+    outline:none;
+  }
+  input[type=text]:focus, select:focus, input[type=number]:focus{ border-color:var(--gold); }
+  input::placeholder{ color:var(--muted); }
+
+  .chip-row{ display:flex; gap:8px; flex-wrap:wrap; }
+  .chip{
+    font-size:12.5px; padding:7px 14px; border-radius:20px; cursor:pointer;
+    border:1px solid var(--line); color:var(--muted); background:var(--panel); font-weight:600;
+    transition: all .15s ease;
+  }
+  .chip:hover{ color:var(--text); }
+  .chip.active{ background:var(--grass); border-color:var(--grass); color:#0A1712; }
+
+  /* ---------- market table ---------- */
+  .market-table{ width:100%; border-collapse:collapse; background:var(--panel); border-radius:var(--radius); overflow:hidden; border:1px solid var(--line);}
+  .market-table thead th{
+    text-align:left; font-size:11px; letter-spacing:1px; text-transform:uppercase;
+    color:var(--muted); padding:12px 14px; border-bottom:1px solid var(--line); font-weight:600;
+    background:var(--panel-2);
+  }
+  .market-table tbody tr{ border-bottom:1px solid var(--line); transition:background .12s; }
+  .market-table tbody tr:last-child{ border-bottom:none; }
+  .market-table tbody tr:hover{ background: rgba(232,185,75,0.05); }
+  .market-table td{ padding:11px 14px; font-size:13.5px; vertical-align:middle; }
+  .p-cell{ display:flex; align-items:center; gap:10px; }
+  .avatar{
+    width:36px; height:36px; border-radius:50%; object-fit:cover; flex-shrink:0;
+    border:1px solid var(--line); background:#0E1F17;
+  }
+  .p-name{ font-weight:600; }
+  .p-sub{ font-size:11px; color:var(--muted); }
+  .pos-badge{
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; padding:3px 8px; border-radius:5px;
+    background:rgba(62,207,142,0.12); color:var(--grass); border:1px solid rgba(62,207,142,0.25);
+  }
+  .price{ font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--gold); }
+  .trend-up{ color:var(--grass); font-family:'JetBrains Mono',monospace; font-size:12px; }
+  .trend-down{ color:var(--danger); font-family:'JetBrains Mono',monospace; font-size:12px; }
+  .rating{ font-family:'JetBrains Mono',monospace; font-weight:700; }
+
+  /* ---------- avatar form ---------- */
+  .form-grid{ display:grid; grid-template-columns: 220px 1fr; gap:28px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:26px; }
+  @media (max-width:720px){ .form-grid{ grid-template-columns:1fr; } }
+  .avatar-preview-box{ display:flex; flex-direction:column; align-items:center; gap:12px; }
+  .avatar-big{
+    width:150px; height:150px; border-radius:50%; object-fit:cover;
+    border:2px solid var(--gold); background:#0E1F17;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Anton',sans-serif; font-size:44px; color:var(--gold);
+  }
+  .upload-btn{
+    font-size:12px; font-weight:600; color:var(--muted); border:1px dashed var(--line);
+    padding:8px 14px; border-radius:20px; cursor:pointer; background:transparent;
+  }
+  .upload-btn:hover{ color:var(--gold); border-color:var(--gold-dim); }
+  .field-group{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:520px){ .field-group{ grid-template-columns:1fr; } }
+  .field{ display:flex; flex-direction:column; gap:6px; }
+  .field label{ font-size:11px; letter-spacing:0.8px; text-transform:uppercase; color:var(--muted); font-weight:600; }
+  .field input, .field select{ width:100%; }
+  .submit-btn{
+    margin-top:6px; align-self:flex-start;
+    background:var(--gold); color:#12240F; border:none; font-weight:700; font-size:14px;
+    padding:12px 26px; border-radius:8px; cursor:pointer; letter-spacing:0.3px;
+    font-family:'Work Sans', sans-serif;
+  }
+  .submit-btn:hover{ filter:brightness(1.08); }
+  .hint{ font-size:11.5px; color:var(--muted); margin-top:-4px; }
+  .toast{
+    margin-top:14px; font-size:13px; color:var(--grass); font-weight:600;
+    opacity:0; transition:opacity .3s;
+  }
+  .toast.show{ opacity:1; }
+
+  /* ---------- news ---------- */
+  .news-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap:16px; }
+  .news-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px; display:flex; flex-direction:column; gap:10px;
+  }
+  .news-cat{
+    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:1px; text-transform:uppercase;
+    color:var(--gold); align-self:flex-start; border:1px solid var(--gold-dim); padding:3px 9px; border-radius:4px;
+  }
+  .news-card h3{ font-size:16px; margin:0; line-height:1.35; font-weight:700; }
+  .news-card p{ margin:0; font-size:13px; color:var(--muted); line-height:1.55; }
+  .news-date{ font-size:11px; color:var(--muted); font-family:'JetBrains Mono',monospace; margin-top:auto; padding-top:6px; }
+
+  /* ---------- clubs ---------- */
+  .club-list{ display:flex; flex-direction:column; gap:10px; }
+  .club-row{
+    display:flex; align-items:center; gap:16px; background:var(--panel); border:1px solid var(--line);
+    border-radius:var(--radius); padding:14px 18px;
+  }
+  .club-rank{ font-family:'Anton',sans-serif; font-size:22px; color:var(--gold-dim); width:34px; text-align:center; flex-shrink:0; }
+  .club-badge{
+    width:46px; height:46px; border-radius:10px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Anton',sans-serif; font-size:15px; color:#0A1712;
+  }
+  .club-info{ flex:1; min-width:120px; }
+  .club-info .name{ font-weight:700; font-size:14.5px; }
+  .club-info .country{ font-size:11.5px; color:var(--muted); }
+  .club-stats{ display:flex; gap:26px; flex-wrap:wrap; }
+  .club-stat{ text-align:right; }
+  .club-stat .val{ font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--gold); font-size:14px; }
+  .club-stat .lbl{ font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; }
+
+  footer{
+    position:relative; z-index:2; text-align:center; padding:26px; color:var(--muted);
+    font-size:12px; border-top:1px solid var(--line); font-family:'JetBrains Mono',monospace;
+  }
+  footer b{ color:var(--gold); }
+
+  .empty{ color:var(--muted); font-size:13px; padding:30px; text-align:center; border:1px dashed var(--line); border-radius:var(--radius); }
+  .tab-panel{ display:none; }
+  .tab-panel.active{ display:block; }
+
+  @media (max-width:640px){
+    header{ padding:14px 16px; }
+    nav.tabs{ padding:10px 16px; }
+    main{ padding:20px 14px 60px; }
+    .market-table{ display:block; overflow-x:auto; white-space:nowrap; }
+  }
+</style>
+</head>
+<body>
+
+<div class="pitch-lines"></div>
+
+<header>
+  <div class="brand">
+    <div class="crest"><span>LF</span></div>
+    <div class="wordmark">
+      <h1>LIGA <em>FIKSI</em></h1>
+      <p>Bursa Transfer &amp; Kompetisi Fiksi</p>
+    </div>
+  </div>
+  <div class="presented">Presented By&nbsp;<b>Anp</b></div>
+</header>
+
+<nav class="tabs">
+  <button class="active" data-tab="market">Harga Pasar Pemain</button>
+  <button data-tab="avatar">Tambah Pemain &amp; Avatar</button>
+  <button data-tab="news">Berita Liga</button>
+  <button data-tab="clubs">Klub Global</button>
+</nav>
+
+<div class="ticker-wrap">
+  <div class="ticker-track" id="tickerTrack"></div>
+</div>
+
+<main>
+
+  <!-- ===================== MARKET TAB ===================== -->
+  <section class="tab-panel active" id="tab-market">
+    <div class="panel-head">
+      <div>
+        <h2>Harga <em>Pasar</em> Pemain</h2>
+        <div class="sub">Nilai pasar terkini seluruh pemain terdaftar di Liga Fiksi, lengkap dengan tren pergerakan harga minggu ini.</div>
+      </div>
+    </div>
+    <div class="controls">
+      <input type="text" id="searchPlayer" placeholder="Cari nama pemain...">
+      <select id="sortMarket">
+        <option value="price-desc">Harga: Tertinggi</option>
+        <option value="price-asc">Harga: Terendah</option>
+        <option value="rating-desc">Rating: Tertinggi</option>
+        <option value="name-asc">Nama: A–Z</option>
+      </select>
+      <select id="filterPos">
+        <option value="">Semua Posisi</option>
+        <option value="Kiper">Kiper</option>
+        <option value="Bek">Bek</option>
+        <option value="Gelandang">Gelandang</option>
+        <option value="Penyerang">Penyerang</option>
+      </select>
+    </div>
+    <table class="market-table">
+      <thead>
+        <tr>
+          <th>Pemain</th>
+          <th>Posisi</th>
+          <th>Klub</th>
+          <th>Rating</th>
+          <th>Tren</th>
+          <th>Harga Pasar</th>
+        </tr>
+      </thead>
+      <tbody id="marketBody"></tbody>
+    </table>
+    <div class="empty" id="marketEmpty" style="display:none;">Tidak ada pemain yang cocok dengan pencarian.</div>
+  </section>
+
+  <!-- ===================== AVATAR TAB ===================== -->
+  <section class="tab-panel" id="tab-avatar">
+    <div class="panel-head">
+      <div>
+        <h2>Tambah <em>Pemain</em> Baru</h2>
+        <div class="sub">Daftarkan pemain fiksi ke bursa. Unggah wajah avatar (opsional) — jika dikosongkan, avatar inisial akan dibuat otomatis.</div>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="avatar-preview-box">
+        <div class="avatar-big" id="avatarPreview">?</div>
+        <input type="file" id="avatarFile" accept="image/*" style="display:none;">
+        <button type="button" class="upload-btn" id="uploadTrigger">Unggah Wajah Avatar (Opsional)</button>
+        <div class="hint" id="avatarFileName" style="text-align:center;"></div>
+      </div>
+      <div>
+        <div class="field-group">
+          <div class="field">
+            <label>Nama Pemain</label>
+            <input type="text" id="fName" placeholder="cth. Raka Wirajaya">
+          </div>
+          <div class="field">
+            <label>Posisi</label>
+            <select id="fPos">
+              <option>Kiper</option>
+              <option>Bek</option>
+              <option selected>Gelandang</option>
+              <option>Penyerang</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Klub</label>
+            <select id="fClub"></select>
+          </div>
+          <div class="field">
+            <label>Kebangsaan (Fiksi)</label>
+            <input type="text" id="fNation" placeholder="cth. Nusantara Raya">
+          </div>
+          <div class="field">
+            <label>Rating (40–99)</label>
+            <input type="number" id="fRating" min="40" max="99" value="72">
+          </div>
+          <div class="field">
+            <label>Harga Pasar (Kredit Liga)</label>
+            <input type="number" id="fPrice" min="0" step="0.1" value="5">
+          </div>
+        </div>
+        <button class="submit-btn" id="submitPlayer" style="margin-top:18px;">Daftarkan ke Bursa</button>
+        <div class="toast" id="formToast">✓ Pemain berhasil ditambahkan ke Harga Pasar!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== NEWS TAB ===================== -->
+  <section class="tab-panel" id="tab-news">
+    <div class="panel-head">
+      <div>
+        <h2>Berita <em>Liga Fiksi</em></h2>
+        <div class="sub">Kabar transfer, hasil pertandingan, dan sorotan seputar kompetisi Liga Fiksi.</div>
+      </div>
+    </div>
+    <div class="chip-row" id="newsFilters" style="margin-bottom:20px;"></div>
+    <div class="news-grid" id="newsGrid"></div>
+  </section>
+
+  <!-- ===================== CLUBS TAB ===================== -->
+  <section class="tab-panel" id="tab-clubs">
+    <div class="panel-head">
+      <div>
+        <h2>Klub <em>Top Global</em></h2>
+        <div class="sub">Peringkat klub fiksi berdasarkan kekayaan, jumlah trofi, dan nilai skuad.</div>
+      </div>
+    </div>
+    <div class="chip-row" id="clubSort" style="margin-bottom:18px;">
+      <div class="chip active" data-sort="wealth">Kekayaan</div>
+      <div class="chip" data-sort="trophies">Trofi</div>
+      <div class="chip" data-sort="squad">Nilai Skuad</div>
+    </div>
+    <div class="club-list" id="clubList"></div>
+  </section>
+
+</main>
+
+<footer>
+  Liga Fiksi — kompetisi, pemain, dan klub bersifat fiktif untuk tujuan hiburan.<br>
+  Presented By <b>Anp</b>
+</footer>
+
+<script>
+/* ============================================================
+   DATA — semua nama, klub, dan berita bersifat fiktif
+   ============================================================ */
+const NATIONS = ["Nusantara Raya","Andara Utara","Selaras Timur","Cakra Barat","Wangsapura","Marendra","Ombak Selatan","Tirtayasa"];
+
+let clubs = [
+  {id:1, name:"Garuda Merah FC", country:"Nusantara Raya", wealth:4820, trophies:14, squadValue:312},
+  {id:2, name:"Cahaya Malam United", country:"Andara Utara", wealth:4310, trophies:9, squadValue:276},
+  {id:3, name:"Baja Utara SC", country:"Cakra Barat", wealth:3990, trophies:11, squadValue:298},
+  {id:4, name:"Ombak Selatan FC", country:"Ombak Selatan", wealth:3675, trophies:7, squadValue:241},
+  {id:5, name:"Rimba Emas United", country:"Marendra", wealth:3420, trophies:6, squadValue:229},
+  {id:6, name:"Petir Biru FC", country:"Selaras Timur", wealth:3105, trophies:8, squadValue:255},
+  {id:7, name:"Naga Laut SC", country:"Wangsapura", wealth:2840, trophies:5, squadValue:198},
+  {id:8, name:"Fajar Jingga United", country:"Tirtayasa", wealth:2510, trophies:4, squadValue:176},
+  {id:9, name:"Gunung Perak FC", country:"Cakra Barat", wealth:2280, trophies:3, squadValue:152},
+  {id:10, name:"Angin Timur SC", country:"Andara Utara", wealth:1990, trophies:2, squadValue:131},
+];
+
+let players = [
+  {id:1, name:"Raka Wirajaya", pos:"Penyerang", club:"Garuda Merah FC", nation:"Nusantara Raya", rating:91, price:78.5, trend:6.4, avatar:null},
+  {id:2, name:"Dimas Putra Aditya", pos:"Gelandang", club:"Cahaya Malam United", nation:"Andara Utara", rating:89, price:64.2, trend:3.1, avatar:null},
+  {id:3, name:"Fajar Nugroho", pos:"Bek", club:"Baja Utara SC", nation:"Cakra Barat", rating:86, price:41.0, trend:-1.8, avatar:null},
+  {id:4, name:"Bima Saputra Kusuma", pos:"Kiper", club:"Ombak Selatan FC", nation:"Ombak Selatan", rating:84, price:29.5, trend:2.2, avatar:null},
+  {id:5, name:"Alief Ramadhan", pos:"Penyerang", club:"Rimba Emas United", nation:"Marendra", rating:88, price:57.8, trend:-4.5, avatar:null},
+  {id:6, name:"Yusuf Adi Prasetyo", pos:"Gelandang", club:"Petir Biru FC", nation:"Selaras Timur", rating:82, price:33.1, trend:1.4, avatar:null},
+  {id:7, name:"Wira Cahyono", pos:"Bek", club:"Naga Laut SC", nation:"Wangsapura", rating:79, price:21.6, trend:0.6, avatar:null},
+  {id:8, name:"Satria Nugraha", pos:"Penyerang", club:"Fajar Jingga United", nation:"Tirtayasa", rating:85, price:47.3, trend:5.9, avatar:null},
+  {id:9, name:"Gilang Ferdiansyah", pos:"Gelandang", club:"Garuda Merah FC", nation:"Nusantara Raya", rating:87, price:52.0, trend:-2.3, avatar:null},
+  {id:10, name:"Reza Firmansyah", pos:"Bek", club:"Gunung Perak FC", nation:"Cakra Barat", rating:77, price:18.4, trend:0.9, avatar:null},
+  {id:11, name:"Arka Prabowo", pos:"Kiper", club:"Angin Timur SC", nation:"Andara Utara", rating:80, price:22.9, trend:-1.1, avatar:null},
+  {id:12, name:"Farrel Al Ghazali", pos:"Penyerang", club:"Cahaya Malam United", nation:"Selaras Timur", rating:90, price:71.4, trend:8.2, avatar:null},
+];
+
+let news = [
+  {id:1, cat:"Transfer", title:"Garuda Merah FC Siapkan Dana Besar untuk Bursa Musim Panas", summary:"Manajemen klub dikabarkan menyiapkan anggaran signifikan guna memperkuat lini depan menjelang musim baru Liga Fiksi.", date:"08 Jul 2026"},
+  {id:2, cat:"Pertandingan", title:"Derby Malam Panas: Cahaya Malam United Menang Dramatis", summary:"Gol menit akhir memastikan tiga poin bagi Cahaya Malam United dalam laga yang berlangsung ketat sepanjang babak kedua.", date:"06 Jul 2026"},
+  {id:3, cat:"Klub", title:"Baja Utara SC Umumkan Renovasi Stadion Skala Besar", summary:"Kapasitas stadion akan ditingkatkan seiring pertumbuhan basis suporter klub dalam tiga musim terakhir.", date:"04 Jul 2026"},
+  {id:4, cat:"Liga", title:"Format Kompetisi Musim Depan Resmi Diperbarui", summary:"Federasi Liga Fiksi mengonfirmasi perubahan format babak playoff untuk meningkatkan daya saing di papan tengah klasemen.", date:"02 Jul 2026"},
+  {id:5, cat:"Transfer", title:"Rimba Emas United Lepas Dua Pemain Muda ke Klub Rival", summary:"Kesepakatan transfer mencakup klausul pembelian kembali yang cukup jarang terlihat di bursa Liga Fiksi.", date:"29 Jun 2026"},
+  {id:6, cat:"Klub", title:"Ombak Selatan FC Raih Penghargaan Klub Berkelanjutan", summary:"Program akademi muda dan inisiatif komunitas klub mendapat apresiasi dari federasi liga tahun ini.", date:"25 Jun 2026"},
+  {id:7, cat:"Pertandingan", title:"Petir Biru FC Cetak Rekor Kemenangan Beruntun", summary:"Tujuh kemenangan berturut-turut membawa klub naik ke posisi tiga besar klasemen sementara.", date:"21 Jun 2026"},
+];
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+function fmtPrice(v){
+  return "KL " + v.toFixed(1) + "jt";
+}
+function fmtWealth(v){
+  return "KL " + v.toLocaleString('id-ID') + "jt";
+}
+function initials(name){
+  return name.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+}
+function hashHue(str){
+  let h = 0;
+  for(let i=0;i<str.length;i++){ h = str.charCodeAt(i) + ((h<<5)-h); }
+  return Math.abs(h) % 360;
+}
+function initialsAvatarStyle(name){
+  const hue = hashHue(name);
+  return `background:linear-gradient(135deg, hsl(${hue},55%,32%), hsl(${(hue+40)%360},55%,22%)); color:#F3EFE3; display:flex; align-items:center; justify-content:center; font-family:'Anton',sans-serif;`;
+}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+document.querySelectorAll('nav.tabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ============================================================
+   TICKER
+   ============================================================ */
+function renderTicker(){
+  const items = [...players]
+    .sort((a,b)=>Math.abs(b.trend)-Math.abs(a.trend))
+    .slice(0,8)
+    .map(p=>{
+      const cls = p.trend>=0 ? 'tick-up' : 'tick-down';
+      const arrow = p.trend>=0 ? '▲' : '▼';
+      return `<span class="tick-item"><span class="lbl">${p.name}</span><span class="${cls}">${arrow} ${Math.abs(p.trend).toFixed(1)}% · ${fmtPrice(p.price)}</span></span>`;
+    }).join('');
+  document.getElementById('tickerTrack').innerHTML = items + items; // duplicate for seamless loop
+}
+
+/* ============================================================
+   MARKET TAB
+   ============================================================ */
+function renderMarket(){
+  const search = document.getElementById('searchPlayer').value.trim().toLowerCase();
+  const sortVal = document.getElementById('sortMarket').value;
+  const posFilter = document.getElementById('filterPos').value;
+
+  let list = players.filter(p=>{
+    const matchSearch = p.name.toLowerCase().includes(search);
+    const matchPos = !posFilter || p.pos===posFilter;
+    return matchSearch && matchPos;
+  });
+
+  if(sortVal==='price-desc') list.sort((a,b)=>b.price-a.price);
+  if(sortVal==='price-asc') list.sort((a,b)=>a.price-b.price);
+  if(sortVal==='rating-desc') list.sort((a,b)=>b.rating-a.rating);
+  if(sortVal==='name-asc') list.sort((a,b)=>a.name.localeCompare(b.name));
+
+  const body = document.getElementById('marketBody');
+  const empty = document.getElementById('marketEmpty');
+
+  if(list.length===0){
+    body.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  body.innerHTML = list.map(p=>{
+    const avatarHtml = p.avatar
+      ? `<img class="avatar" src="${p.avatar}" alt="${p.name}">`
+      : `<div class="avatar" style="${initialsAvatarStyle(p.name)} font-size:12px;">${initials(p.name)}</div>`;
+    const trendCls = p.trend>=0 ? 'trend-up' : 'trend-down';
+    const arrow = p.trend>=0 ? '▲' : '▼';
+    return `
+      <tr>
+        <td><div class="p-cell">${avatarHtml}<div><div class="p-name">${p.name}</div><div class="p-sub">${p.nation}</div></div></div></td>
+        <td><span class="pos-badge">${p.pos}</span></td>
+        <td>${p.club}</td>
+        <td class="rating">${p.rating}</td>
+        <td class="${trendCls}">${arrow} ${Math.abs(p.trend).toFixed(1)}%</td>
+        <td class="price">${fmtPrice(p.price)}</td>
+      </tr>`;
+  }).join('');
+}
+document.getElementById('searchPlayer').addEventListener('input', renderMarket);
+document.getElementById('sortMarket').addEventListener('change', renderMarket);
+document.getElementById('filterPos').addEventListener('change', renderMarket);
+
+/* ============================================================
+   AVATAR / ADD PLAYER TAB
+   ============================================================ */
+const fClubSelect = document.getElementById('fClub');
+fClubSelect.innerHTML = clubs.map(c=>`<option>${c.name}</option>`).join('');
+
+let pendingAvatar = null;
+
+document.getElementById('uploadTrigger').addEventListener('click', ()=>{
+  document.getElementById('avatarFile').click();
+});
+
+document.getElementById('avatarFile').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const canvas = document.createElement('canvas');
+      const size = 200;
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const scale = Math.max(size/img.width, size/img.height);
+      const w = img.width*scale, h = img.height*scale;
+      ctx.drawImage(img, (size-w)/2, (size-h)/2, w, h);
+      pendingAvatar = canvas.toDataURL('image/jpeg', 0.9);
+      const preview = document.getElementById('avatarPreview');
+      preview.style.cssText = '';
+      preview.innerHTML = `<img src="${pendingAvatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+      document.getElementById('avatarFileName').textContent = file.name;
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+// live initials preview while typing name (if no photo uploaded)
+document.getElementById('fName').addEventListener('input', (e)=>{
+  if(pendingAvatar) return;
+  const name = e.target.value.trim();
+  const preview = document.getElementById('avatarPreview');
+  if(name){
+    preview.style.cssText = initialsAvatarStyle(name).replace('display:flex; align-items:center; justify-content:center;', '');
+    preview.style.display = 'flex';
+    preview.style.alignItems = 'center';
+    preview.style.justifyContent = 'center';
+    preview.textContent = initials(name);
+  } else {
+    preview.style.cssText = '';
+    preview.textContent = '?';
+  }
+});
+
+document.getElementById('submitPlayer').addEventListener('click', ()=>{
+  const name = document.getElementById('fName').value.trim();
+  const pos = document.getElementById('fPos').value;
+  const club = document.getElementById('fClub').value;
+  const nation = document.getElementById('fNation').value.trim() || NATIONS[Math.floor(Math.random()*NATIONS.length)];
+  const rating = Math.min(99, Math.max(40, parseInt(document.getElementById('fRating').value) || 70));
+  const price = Math.max(0, parseFloat(document.getElementById('fPrice').value) || 1);
+
+  if(!name){
+    document.getElementById('fName').focus();
+    document.getElementById('fName').style.borderColor = 'var(--danger)';
+    return;
+  }
+  document.getElementById('fName').style.borderColor = 'var(--line)';
+
+  const newPlayer = {
+    id: Date.now(),
+    name, pos, club, nation, rating, price,
+    trend: +( (Math.random()*10-3).toFixed(1) ),
+    avatar: pendingAvatar
+  };
+  players.unshift(newPlayer);
+  saveCustomPlayer(newPlayer);
+
+  // reset form
+  document.getElementById('fName').value = '';
+  document.getElementById('fNation').value = '';
+  document.getElementById('fRating').value = 72;
+  document.getElementById('fPrice').value = 5;
+  pendingAvatar = null;
+  const preview = document.getElementById('avatarPreview');
+  preview.style.cssText = '';
+  preview.textContent = '?';
+  document.getElementById('avatarFileName').textContent = '';
+  document.getElementById('avatarFile').value = '';
+
+  const toast = document.getElementById('formToast');
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'), 2600);
+
+  renderMarket();
+  renderTicker();
+});
+
+/* ============================================================
+   NEWS TAB
+   ============================================================ */
+const newsCats = ["Semua","Transfer","Pertandingan","Klub","Liga"];
+let activeCat = "Semua";
+
+function renderNewsFilters(){
+  const wrap = document.getElementById('newsFilters');
+  wrap.innerHTML = newsCats.map(c=>`<div class="chip ${c===activeCat?'active':''}" data-cat="${c}">${c}</div>`).join('');
+  wrap.querySelectorAll('.chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      activeCat = chip.dataset.cat;
+      renderNewsFilters();
+      renderNews();
+    });
+  });
+}
+
+function renderNews(){
+  const list = activeCat==="Semua" ? news : news.filter(n=>n.cat===activeCat);
+  document.getElementById('newsGrid').innerHTML = list.map(n=>`
+    <div class="news-card">
+      <div class="news-cat">${n.cat}</div>
+      <h3>${n.title}</h3>
+      <p>${n.summary}</p>
+      <div class="news-date">${n.date}</div>
+    </div>
+  `).join('');
+}
+
+/* ============================================================
+   CLUBS TAB
+   ============================================================ */
+let clubSortKey = 'wealth';
+function renderClubs(){
+  const list = [...clubs].sort((a,b)=>b[clubSortKey]-a[clubSortKey]);
+  document.getElementById('clubList').innerHTML = list.map((c,i)=>{
+    const hue = hashHue(c.name);
+    return `
+      <div class="club-row">
+        <div class="club-rank">${i+1}</div>
+        <div class="club-badge" style="background:linear-gradient(135deg, hsl(${hue},70%,60%), hsl(${(hue+50)%360},70%,50%));">${initials(c.name)}</div>
+        <div class="club-info">
+          <div class="name">${c.name}</div>
+          <div class="country">${c.country}</div>
+        </div>
+        <div class="club-stats">
+          <div class="club-stat"><div class="val">${fmtWealth(c.wealth)}</div><div class="lbl">Kekayaan</div></div>
+          <div class="club-stat"><div class="val">${c.trophies}</div><div class="lbl">Trofi</div></div>
+          <div class="club-stat"><div class="val">${fmtWealth(c.squadValue)}</div><div class="lbl">Nilai Skuad</div></div>
+        </div>
+      </div>`;
+  }).join('');
+}
+document.getElementById('clubSort').querySelectorAll('.chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.getElementById('clubSort').querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    clubSortKey = chip.dataset.sort;
+    renderClubs();
+  });
+});
+
+/* ============================================================
+   PERSISTENCE (custom players added by this user)
+   ============================================================ */
+async function saveCustomPlayer(p){
+  try{
+    await window.storage.set('player:'+p.id, JSON.stringify(p), false);
+  }catch(err){
+    console.error('Gagal menyimpan pemain:', err);
+  }
+}
+async function loadCustomPlayers(){
+  try{
+    const res = await window.storage.list('player:', false);
+    if(!res || !res.keys || res.keys.length===0) return;
+    for(const key of res.keys){
+      try{
+        const item = await window.storage.get(key, false);
+        if(item && item.value){
+          const p = JSON.parse(item.value);
+          if(!players.some(existing=>existing.id===p.id)){
+            players.unshift(p);
+          }
+        }
+      }catch(e){ /* skip missing key */ }
+    }
+  }catch(err){
+    console.error('Gagal memuat data pemain tersimpan:', err);
+  }
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+(async function init(){
+  await loadCustomPlayers();
+  renderTicker();
+  renderMarket();
+  renderNewsFilters();
+  renderNews();
+  renderClubs();
+})();
+</script>
+</body>
+</html>
